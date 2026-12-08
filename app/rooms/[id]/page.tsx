@@ -4,156 +4,136 @@
 import { Suspense, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { rooms } from "@/data/data";
+import { rooms } from "../../data/data";
 import { useBookings } from "@/components/BookingContext";
 
 function RoomDetailsContent() {
-  const params = useParams<{ id: string }>();
+  const params = useParams();
   const router = useRouter();
   const { getBookedCount } = useBookings();
 
-  const room = rooms.find((item) => item.id === params.id);
+  const room = rooms.find((item) => String(item.id) === String(params.id));
 
-  const [date, setDate] = useState(
-    new Date().toLocaleDateString("en-CA")
-  );
+  const [date, setDate] = useState("");
+  const [timeSlot, setTimeSlot] = useState("9:00 AM - 11:00 AM");
 
-  const [selectedSlot, setSelectedSlot] = useState("");
+  const timeSlots = [
+    "9:00 AM - 11:00 AM",
+    "11:00 AM - 1:00 PM",
+    "1:00 PM - 3:00 PM",
+    "3:00 PM - 5:00 PM",
+  ];
 
   if (!room) {
     return (
-      <div className="min-h-screen p-8 text-center">
-        <h1 className="text-2xl font-bold">Room not found</h1>
-        <Link href="/" className="text-blue-600 underline mt-4 block">
-          Back to Home
+      <main className="min-h-screen bg-[#f0f8ff] p-10 text-center">
+        <h1 className="text-2xl font-bold text-slate-800">Room not found</h1>
+        <Link href="/" className="mt-5 inline-block text-blue-600">
+          Back to rooms
         </Link>
-      </div>
+      </main>
     );
   }
 
-  const handleBooking = () => {
-    if (!selectedSlot) {
-      alert("Please select a time slot.");
-      return;
-    }
+  const bookedCount = date
+    ? getBookedCount(String(room.id), date, timeSlot)
+    : 0;
 
-    router.push(
-      `/booking?roomId=${room.id}&date=${date}&timeSlot=${encodeURIComponent(selectedSlot)}`
-    );
-  };
+  const availableSpaces = 4 - bookedCount;
 
   return (
-    <main className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-4xl mx-auto">
-        <Link href="/" className="text-blue-600 hover:underline">
-          ← Back to Rooms
+    <main className="min-h-screen bg-[#f0f8ff]">
+      <nav className="border-b border-blue-100 bg-white px-5 py-4">
+        <div className="mx-auto flex max-w-5xl items-center justify-between">
+          <Link href="/" className="text-2xl font-extrabold text-blue-700">
+            Campus<span className="text-sky-400">Rooms</span>
+          </Link>
+          <Link href="/my-bookings" className="text-sm font-semibold text-blue-700">
+            My Bookings
+          </Link>
+        </div>
+      </nav>
+
+      <section className="mx-auto max-w-5xl px-5 py-10">
+        <Link href="/" className="text-sm font-semibold text-blue-600">
+          ← Back to rooms
         </Link>
 
-        <div className="bg-white rounded-2xl shadow-md overflow-hidden mt-6">
-          <img
-            src={room.image}
-            alt={room.name}
-            className="w-full h-72 object-cover"
-          />
+        <div className="mt-5 grid gap-7 md:grid-cols-2">
+          <div className="flex min-h-64 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-sky-200">
+            <span className="text-8xl">🏫</span>
+          </div>
 
-          <div className="p-6">
-            <h1 className="text-3xl font-bold text-gray-800">
+          <div className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+            <p className="text-sm font-semibold uppercase text-blue-600">
+              {room.building}
+            </p>
+
+            <h1 className="mt-2 text-3xl font-bold text-slate-800">
               {room.name}
             </h1>
 
-            <p className="text-gray-600 mt-2">
-              Building: {room.building}
+            <p className="mt-4 text-slate-600">
+              Capacity: <strong>{room.capacity} people</strong>
             </p>
 
-            <p className="text-gray-600">
-              Capacity: {room.capacity} people
-            </p>
+            <div className="mt-7 border-t border-slate-100 pt-5">
+              <h2 className="text-lg font-bold">Book this room</h2>
 
-            <h2 className="text-xl font-semibold mt-6 mb-3">
-              Amenities
-            </h2>
+              <label className="mt-4 block text-sm font-semibold">
+                Select date
+              </label>
+              <input
+                type="date"
+                min={new Date().toLocaleDateString("en-CA")}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 outline-none focus:border-blue-500"
+              />
 
-            <div className="flex flex-wrap gap-2">
-              {room.amenities.map((amenity) => (
-                <span
-                  key={amenity}
-                  className="bg-blue-100 text-blue-700 px-3 py-2 rounded-lg text-sm"
-                >
-                  {amenity}
-                </span>
-              ))}
+              <label className="mt-4 block text-sm font-semibold">
+                Select time
+              </label>
+              <select
+                value={timeSlot}
+                onChange={(e) => setTimeSlot(e.target.value)}
+                className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 p-3 outline-none focus:border-blue-500"
+              >
+                {timeSlots.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
+              </select>
+
+              <p className="mt-4 text-sm text-slate-600">
+                {date
+                  ? `${availableSpaces} of 4 booking spaces available for this slot.`
+                  : "Choose a date to check availability."}
+              </p>
+
+              <button
+                disabled={!date || availableSpaces <= 0}
+                onClick={() =>
+                  router.push(
+                    `/booking?roomId=${encodeURIComponent(String(room.id))}&date=${encodeURIComponent(date)}&timeSlot=${encodeURIComponent(timeSlot)}`
+                  )
+                }
+                className="mt-5 w-full rounded-lg bg-blue-600 px-4 py-3 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+              >
+                Continue to Booking
+              </button>
             </div>
-
-            <h2 className="text-xl font-semibold mt-6 mb-3">
-              Choose a Date
-            </h2>
-
-            <input
-              type="date"
-              value={date}
-              min={new Date().toLocaleDateString("en-CA")}
-              onChange={(e) => {
-                setDate(e.target.value);
-                setSelectedSlot("");
-              }}
-              className="border rounded-lg p-3 w-full"
-            />
-
-            <h2 className="text-xl font-semibold mt-6 mb-3">
-              Available Time Slots
-            </h2>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {room.availableSlots.map((slot) => {
-                const booked = getBookedCount(room.id, date, slot);
-                const seatsLeft = Math.max(0, 4 - booked);
-                const isFull = seatsLeft === 0;
-
-                return (
-                  <button
-                    key={slot}
-                    disabled={isFull}
-                    onClick={() => setSelectedSlot(slot)}
-                    className={`p-3 rounded-lg border font-medium ${
-                      isFull
-                        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-                        : selectedSlot === slot
-                        ? "bg-blue-600 text-white border-blue-600"
-                        : "bg-white text-gray-700 border-gray-300 hover:border-blue-500"
-                    }`}
-                  >
-                    <span className="block">{slot}</span>
-                    <span className="text-xs">
-                      {isFull ? "Fully booked" : `${seatsLeft} seats left`}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={handleBooking}
-              disabled={!selectedSlot}
-              className="w-full mt-8 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400"
-            >
-              Proceed to Booking
-            </button>
           </div>
         </div>
-      </div>
+      </section>
     </main>
   );
 }
 
 export default function RoomDetailsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center">
-          Loading room details...
-        </div>
-      }
-    >
+    <Suspense fallback={<div className="p-10 text-center">Loading room...</div>}>
       <RoomDetailsContent />
     </Suspense>
   );

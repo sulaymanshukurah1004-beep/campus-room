@@ -11,7 +11,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "CampusRooms",
+  title: "CampusRooms | Campus Room Booking",
   description: "Find, explore and book available campus rooms.",
 };
 
@@ -20,10 +20,8 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body className={poppins.className}>
-        <BookingProvider>
-          {children}
-        </BookingProvider>
+      <body className={`${poppins.className} min-h-screen bg-[#f0f8ff]`}>
+        <BookingProvider>{children}</BookingProvider>
       </body>
     </html>
   );
