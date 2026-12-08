@@ -1,21 +1,23 @@
-# CampusRooms 🎓
 
-CampusRooms is a web-based campus room booking application that allows students to explore available rooms, check available time slots, and make reservations easily.
+# CampusRooms 🏫
 
-The platform provides a simple and user-friendly way to manage campus room bookings.
+CampusRooms is a campus room booking web application that allows students to explore available rooms, check booking availability, and reserve spaces conveniently.
 
-## ✨ Features
+## Features
 
-- **Browse Rooms:** Explore different campus rooms and their details.
-- **Room Information:** View room names, buildings, capacities, and available amenities.
-- **Availability Checking:** Check available time slots before making a reservation.
-- **Room Booking:** Select a preferred date and time slot to proceed with a booking.
-- **Booking Management:** View and cancel existing bookings.
-- **Booking Limits:** A maximum of four students can book the same room and time slot.
-- **Local Storage:** Booking information is saved in the browser using localStorage.
-- **Responsive Design:** Access the application on different screen sizes.
+- Browse available campus rooms.
+- View room details and capacity.
+- Search for rooms.
+- Filter rooms by building and capacity.
+- Select booking dates and time slots.
+- Reserve campus rooms.
+- Maximum of four bookings per room, date, and time slot.
+- View personal bookings.
+- Cancel existing bookings.
+- Save bookings using browser local storage.
+- Responsive interface for different screen sizes.
 
-## 🛠️ Technologies Used
+## Technologies Used
 
 - Next.js
 - React
@@ -24,91 +26,63 @@ The platform provides a simple and user-friendly way to manage campus room booki
 - JavaScript
 - Browser Local Storage
 
-## 📂 Project Structure
+## Getting Started
 
-```text
-CampusRooms/
-├── app/
-│   ├── booking/
-│   ├── rooms/
-│   │   └── [id]/
-│   ├── layout.tsx
-│   ├── page.tsx
-│   └── globals.css
-├── components/
-│   ├── BookingContext.tsx
-│   └── RoomCard.tsx
-├── data/
-│   └── data.js
-├── public/
-├── package.json
-└── README.md
-```
-
-## 🚀 Getting Started
-
-Follow these steps to run the project on your computer.
-
-### 1. Clone the repository
+Clone the repository:
 
 ```bash
 git clone https://github.com/sulaymanshukurah1004-beep/campus-room.git
 ```
 
-### 2. Navigate into the project folder
+Move into the project folder:
 
 ```bash
-cd CampusRooms
+cd campus-room
 ```
 
-### 3. Install dependencies
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### 4. Start the development server
+Start the development server:
 
 ```bash
 npm run dev
 ```
 
-### 5. Open the application
+Open http://localhost:3000 in your browser.
 
-Visit:
+## Project Structure
 
 ```text
-http://localhost:3000
+campus/
+├── app/
+│   ├── booking/
+│   ├── data/
+│   ├── my-bookings/
+│   ├── rooms/
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── components/
+│   ├── BookingContext.tsx
+│   └── RoomCard.tsx
+├── package.json
+└── README.md
 ```
 
-## 📖 How to Use
+## Booking Information
 
-1. Open the CampusRooms application.
-2. Browse the available campus rooms.
-3. Select a room to view its details.
-4. Choose your preferred booking date.
-5. Select an available time slot.
-6. Proceed to the booking page to complete your reservation.
-7. Manage or cancel your bookings when necessary.
+Bookings are stored in the user's browser using Local Storage.
 
-## 💾 Data Storage
+This project currently uses frontend storage and does not have a central database.
 
-This project uses browser localStorage to store booking information.
+## Author
 
-This means booking records are saved in the browser on the device being used. The current version does not use a central database.
+Student Project
 
-## 🔮 Future Improvements
+## Purpose
 
-- User authentication and student accounts.
-- Database integration.
-- Email booking confirmations.
-- Administrator dashboard.
-- Improved booking management and notifications.
-
-## 👩‍💻 Author
-
-Developed as a student project to make campus room reservations easier and more organized.
-
-## 📄 License
-
-This project is created for educational purposes.
+Developed as an educational project to demonstrate frontend development and room reservation functionality.
