@@ -1,82 +1,70 @@
 
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useBookings } from "./BookingContext";
 
-type RoomCardProps = {
-  room: {
-    id: string;
-    name: string;
-    building: string;
-    capacity: number;
-    amenities: string[];
-    image: string;
-    availableSlots: string[];
-  };
+type Room = {
+  id: string | number;
+  name: string;
+  building: string;
+  capacity: number;
 };
 
-export default function RoomCard({ room }: RoomCardProps) {
-  const { getBookedCount } = useBookings();
-  const [today, setToday] = useState("");
+function getRoomImage(name: string) {
+  const roomName = name.toLowerCase();
 
-  useEffect(() => {
-    setToday(
-      new Date().toLocaleDateString("en-CA")
-    );
-  }, []);
+  if (roomName.includes("lecture") || roomName.includes("class")) {
+    return "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1000&q=85";
+  }
 
-  const isAvailable = today
-    ? room.availableSlots.some(
-        (slot) => getBookedCount(room.id, today, slot) < 4
-      )
-    : true;
+  if (roomName.includes("meeting") || roomName.includes("conference")) {
+    return "https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1000&q=85";
+  }
 
+  if (roomName.includes("library") || roomName.includes("study")) {
+    return "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1000&q=85";
+  }
+
+  if (roomName.includes("computer") || roomName.includes("lab")) {
+    return "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=1000&q=85";
+  }
+
+  if (roomName.includes("seminar")) {
+    return "https://images.unsplash.com/photo-1517502884422-41eaead166d4?w=1000&q=85";
+  }
+
+  return "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1000&q=85";
+}
+
+export default function RoomCard({ room }: { room: Room }) {
   return (
-    <div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition">
-      <img
-        src={room.image}
-        alt={room.name}
-        className="w-full h-48 object-cover"
-      />
+    <article className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+      <div className="h-48 overflow-hidden bg-blue-100">
+        <img
+          src={getRoomImage(room.name)}
+          alt={`Photograph of ${room.name}`}
+          className="h-full w-full object-cover transition duration-500 hover:scale-105"
+        />
+      </div>
 
       <div className="p-5">
-        <div className="flex justify-between items-center gap-2">
-          <h2 className="text-xl font-bold text-gray-800">
-            {room.name}
-          </h2>
-
-          <span
-            className={`text-xs font-semibold px-3 py-1 rounded-full ${
-              isAvailable
-                ? "bg-green-100 text-green-700"
-                : "bg-red-100 text-red-700"
-            }`}
-          >
-            {isAvailable ? "Available" : "Fully Booked"}
-          </span>
-        </div>
-
-        <p className="text-gray-600 mt-3">
-          Building: {room.building}
+        <p className="text-xs font-bold uppercase tracking-wide text-blue-600">
+          {room.building}
         </p>
 
-        <p className="text-gray-600">
-          Capacity: {room.capacity} people
-        </p>
+        <h3 className="mt-2 text-lg font-bold text-slate-800">
+          {room.name}
+        </h3>
 
-        <p className="text-sm text-gray-500 mt-2">
-          {room.amenities.join(" • ")}
+        <p className="mt-3 text-sm text-slate-500">
+          👥 Capacity: {room.capacity} people
         </p>
 
         <Link
           href={`/rooms/${room.id}`}
-          className="block text-center bg-blue-600 text-white py-2 rounded-lg mt-4 hover:bg-blue-700"
+          className="mt-5 block rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white hover:bg-blue-700"
         >
-          View Room
+          View Room Details
         </Link>
       </div>
-    </div>
+    </article>
   );
 }
